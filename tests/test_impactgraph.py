@@ -74,6 +74,7 @@ def test_fft_spectral_analysis_and_cli_batch():
         out = Path(tmp)
         one = analyze_specimen(sample_path, out_dir=out, save_plots=True)
         assert one["specimen"] == "H-35-6J"
+        assert one["initial_stiffness_N_mm"] > 0.0
         assert (out / "H-35-6J_curves.png").exists()
         assert (out / "H-35-6J_fft_spectrum.png").exists()
 
