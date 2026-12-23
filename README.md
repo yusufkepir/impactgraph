@@ -1,5 +1,6 @@
 # ImpactGraph — Low-Velocity Impact (LVI) Signal Filtering & Reproducible Analysis
 
+[![CI](https://github.com/yusufkepir/impactgraph/actions/workflows/ci.yml/badge.svg)](https://github.com/yusufkepir/impactgraph/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](https://www.python.org/)
 
