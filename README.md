@@ -4,70 +4,95 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](https://www.python.org/)
 
-**ImpactGraph** is an open-source scientific Python toolkit and desktop GUI for analyzing raw experimental force–time data from **low-velocity drop-weight impact testers** (e.g., CEAST / Instron / custom rigs following **ASTM D7136** and **ISO 6603-2** standards).
+**ImpactGraph** is a free, open-source Python tool (Desktop App + Command-Line Batch Tool + Python Library) for cleaning noisy sensor data from **drop-weight impact tests** (like **ASTM D7136** and **ISO 6603-2**) and turning raw numbers into **journal-ready graphs and verified physics tables**.
 
-Unlike black-box instrument spreadsheets, ImpactGraph **never trusts vendor-computed displacement or energy columns** as inputs. It reads only raw measured force $F(t)$ and time $t$, applies transparent **Savitzky-Golay** and **zero-phase Butterworth** digital signal smoothing, performs reproducible Newtonian integration with explicit energy-balance verification, and exports publication-ready figures (600 DPI PNG, SVG, PDF, OriginLab `.ogs`, and editable Excel workbooks).
+### What does it do in plain English?
+When you drop a heavy weight onto a composite or plastic plate in a lab, the force sensor vibrates and records a messy, jagged curve. **ImpactGraph**:
+1. **Cleans the noise** using two gold-standard engineering filters (**Savitzky-Golay** and **zero-phase Butterworth**).
+2. **Checks the frequency spectrum (FFT)** so you can *see* where real impact physics ends and sensor noise begins — no guessing!
+3. **Calculates displacement, velocity, and absorbed work from scratch** using Newton's laws (never trusting black-box machine spreadsheets) and verifies energy conservation to `< 1e-9 J`.
+4. **Exports clean 600 DPI PNG, SVG, PDF, OriginLab `.ogs`, Excel `.xlsx`, and batch CSV tables** in one click or one terminal command.
 
-![ImpactGraph Sample Analysis](docs/sample_impact_analysis.png)
-
----
-
-## Key Features
-
-- **Digital Signal Filtering (`signal_filters.py`):**
-  - **Savitzky-Golay** polynomial smoothing filter for preserving sharp impact peaks and delamination load drops.
-  - **Zero-phase Butterworth** low-pass filter (`scipy.signal.filtfilt` with a pure-NumPy zero-phase FFT fallback).
-- **Reproducible Newtonian Physics (`impactgraph_core.py`):**
-  - Downward-positive vertical impactor model:
-    $$\frac{dv}{dt} = g - \frac{F(t)}{m}, \qquad v(t) = v_0 + gt - \frac{1}{m}\int F\,dt, \qquad x(t) = \int v\,dt$$
-    $$W(t) = \int F\,dx, \qquad K(t) = \frac{1}{2}m v(t)^2$$
-  - Automatic energy-balance residual verification ($E_0 + mgx - K - W < 10^{-9}\text{ J}$).
-  - Explicit scientific guardrails: warns when contact separation is unverified and refuses to invent rebound energy or overwrite raw sensor baselines silently.
-- **8 Standard Impact Plots & Publication Exports:**
-  - Force–Time, Force–Displacement (hysteresis), Velocity–Time, Displacement–Time, Transferred Work–Time, Transferred Work–Displacement, Kinetic Energy–Time, and Energy Balance–Time.
-  - One-click export to **600 DPI PNG**, **SVG**, **PDF**, **OriginLab LabTalk (`.ogs` + `.csv`)**, multi-test comparison overlays, and structured **Excel (`.xlsx`)**.
-- **Desktop GUI (`ImpactGraph_Pro_v02.py`) + Multi-Sheet CEAST Excel Reader:**
-  - Load individual `.txt`/`.csv` files (comma or dot decimals) or multi-sheet experimental workbooks.
+![ImpactGraph Force-Time & Hysteresis](docs/sample_impact_analysis.png)
+![ImpactGraph FFT Spectral Diagnostics](docs/sample_fft_spectrum.png)
 
 ---
 
-## Quick Start
+## Easy Setup Guide (Step-by-Step)
 
-```bash
-git clone https://github.com/yusufkepir/impactgraph.git
-cd impactgraph
-pip install -r requirements.txt
-```
+You can set up and run ImpactGraph in **two ways**: the **traditional way** (3 simple commands) or with an **AI coding agent** (1 sentence!).
 
-### Launch the Desktop GUI
-```bash
-python ImpactGraph_Pro_v02.py
-```
+### Option A: Traditional Setup (No experience needed)
 
-### Programmatic Python API (Filtering + Integration)
+1. **Install Python 3.10 or newer** from [python.org](https://www.python.org/downloads/) *(on Windows, make sure to check **"Add Python to PATH"** during install)*.
+2. **Open your terminal** (Command Prompt / PowerShell on Windows, or Terminal on Mac/Linux) and copy-paste these 3 lines:
+   ```bash
+   git clone https://github.com/yusufkepir/impactgraph.git
+   cd impactgraph
+   pip install -r requirements.txt
+   ```
+3. **Try it right now** using the included real 6 J composite impact file (`examples/H-35-6J.txt`):
+   - **Desktop App (Point & Click GUI):**
+     ```bash
+     python ImpactGraph_Pro_v02.py
+     ```
+   - **One-Command Analysis (CLI):**
+     ```bash
+     python cli.py analyze examples/H-35-6J.txt --out my_results
+     ```
+   - **Batch-Analyze an Entire Folder of 50+ Tests:**
+     ```bash
+     python cli.py batch examples/ --out my_batch_results
+     ```
+   Open the `my_results/` folder — your filtered curves, FFT spectrum, and `summary_table.csv` are ready!
+
+---
+
+### Option B: One-Sentence Setup with AI Coding Agents
+
+If you use an AI coding assistant (**Antigravity**, **OpenAI Codex**, or **Claude Code**), you don't even have to memorize commands — just open your agent and paste the prompt below:
+
+#### With Google Antigravity
+> *"Clone https://github.com/yusufkepir/impactgraph, install requirements.txt, run the tests to verify everything passes, and run `python cli.py analyze examples/H-35-6J.txt --out demo_results` so I can see the output plots."*
+
+#### With OpenAI Codex (`codex`)
+> *"Clone https://github.com/yusufkepir/impactgraph, set up Python dependencies from requirements.txt, verify `python tests/test_impactgraph.py`, and batch-process the `examples/` folder using `cli.py batch`."*
+
+#### With Claude Code (`claude`)
+> *"Clone https://github.com/yusufkepir/impactgraph, install its requirements, run `python tests/test_impactgraph.py`, and launch the desktop GUI (`ImpactGraph_Pro_v02.py`) or run `cli.py analyze` on my impact CSV files."*
+
+---
+
+## Scientific Physics & Methodology
+
+Downward-positive vertical impactor kinematics computed strictly from measured force $F(t)$ and time $t$:
+
+$$\frac{dv}{dt} = g - \frac{F(t)}{m}, \qquad v(t) = v_0 + gt - \frac{1}{m}\int F\,dt, \qquad x(t) = \int v\,dt$$
+$$W(t) = \int F\,dx, \qquad K(t) = \frac{1}{2}m v(t)^2, \qquad \text{Residual} = E_0 + mgx - K - W < 10^{-9}\text{ J}$$
+
+- **Savitzky-Golay (`signal_filters.py`):** Local polynomial smoothing that preserves sharp delamination peaks.
+- **Zero-Phase Butterworth (`signal_filters.py`):** Uses `scipy.signal.filtfilt` if installed, or an exact zero-phase FFT fallback in pure NumPy.
+- **FFT Spectral Cutoff Diagnostics (`spectral_analysis.py`):** Computes the one-sided amplitude spectrum, $f_{95}$/$f_{99}$ cumulative energy frequencies, and recommends a physically defensible cutoff frequency $f_c$.
+
+---
+
+## Programmatic Python API
+
 ```python
-from impactgraph_core import from_text, suggest_window, integrate
-from signal_filters import savitzky_golay, butterworth_lowpass, estimate_sampling_rate_hz
+from pathlib import Path
+from cli import analyze_specimen, run_batch
 
-# 1. Load raw drop-weight force-time data (6 J composite impact example included)
-test = from_text("examples/H-35-6J.txt")
-suggest_window(test)
+# Analyze a single test file (returns full ASTM/ISO metrics dict + saves plots)
+summary = analyze_specimen(Path("examples/H-35-6J.txt"), out_dir=Path("results"))
+print(summary)
 
-# 2. Apply Savitzky-Golay or zero-phase Butterworth noise smoothing
-fs_hz = estimate_sampling_rate_hz(test.time_ms)
-force_sg = savitzky_golay(test.force_N, window_length=31, polyorder=3)
-force_bw = butterworth_lowpass(test.force_N, fs_hz=fs_hz, cutoff_hz=2500.0, order=4)
-
-# 3. Integrate Newtonian kinematics and verify energy balance
-result = integrate(test)
-print(f"Peak Force: {test.force_N.max():.2f} N")
-print(f"Net Transferred Work: {result['net_work_J']:.3f} J")
-print(f"Energy Balance Residual: {result['energy_residual_error_J']:.2e} J")
+# Batch-process an entire folder into summary_table.csv
+rows = run_batch(Path("examples"), out_dir=Path("batch_results"))
 ```
 
 ---
 
-## Running Tests
+## Running Automated Tests
 ```bash
 python tests/test_impactgraph.py
 ```
@@ -75,4 +100,4 @@ python tests/test_impactgraph.py
 ---
 
 ## Citation & License
-Released under the [MIT License](LICENSE). If you use **ImpactGraph** in academic research, please cite it using the metadata in [`CITATION.cff`](CITATION.cff).
+Released under the [MIT License](LICENSE). If you use **ImpactGraph** in academic work, please cite it using [`CITATION.cff`](CITATION.cff).

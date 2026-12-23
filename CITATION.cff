@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use ImpactGraph in your research, please cite it as below."
 title: "ImpactGraph: Reproducible Low-Velocity Impact Signal Filtering & Analysis"
-version: "0.2.0"
+version: "0.3.0"
 date-released: "2026-12-23"
 license: MIT
 authors:

@@ -1,6 +1,7 @@
-"""Automated verification suite for ImpactGraph physics and digital filters."""
+"""Automated verification suite for ImpactGraph physics, digital filters, FFT, and CLI."""
 from pathlib import Path
 import sys
+import tempfile
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -8,6 +9,8 @@ sys.path.insert(0, str(ROOT))
 
 from impactgraph_core import from_text, suggest_window, integrate, parameters
 from signal_filters import savitzky_golay, butterworth_lowpass, estimate_sampling_rate_hz
+from spectral_analysis import compute_fft_psd
+from cli import analyze_specimen, run_batch
 
 
 def test_kinetic_parameters():
@@ -45,8 +48,6 @@ def test_savitzky_golay_and_butterworth_filters():
     assert bw.shape == sample.force_N.shape
     assert np.isfinite(sg).all() and np.isfinite(bw).all()
 
-    # Both filters should reduce high-frequency jitter, agree on peak load (<5%),
-    # and conserve total impact impulse (integral F dt) within 1%
     raw_hf = float(np.std(np.diff(sample.force_N)))
     sg_hf = float(np.std(np.diff(sg)))
     bw_hf = float(np.std(np.diff(bw)))
@@ -61,8 +62,30 @@ def test_savitzky_golay_and_butterworth_filters():
     assert abs(bw_imp - raw_imp) / abs(raw_imp) < 0.01
 
 
+def test_fft_spectral_analysis_and_cli_batch():
+    sample_path = ROOT / "examples" / "H-35-6J.txt"
+    sample = from_text(sample_path)
+    fft = compute_fft_psd(sample.time_ms, sample.force_N)
+    assert fft["f95_hz"] > 0
+    assert fft["f99_hz"] >= fft["f95_hz"]
+    assert 500.0 <= fft["recommended_cutoff_hz"] < 0.5 * fft["fs_hz"]
+
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp)
+        one = analyze_specimen(sample_path, out_dir=out, save_plots=True)
+        assert one["specimen"] == "H-35-6J"
+        assert (out / "H-35-6J_curves.png").exists()
+        assert (out / "H-35-6J_fft_spectrum.png").exists()
+
+        rows = run_batch(ROOT / "examples", out_dir=out / "batch", save_plots=False)
+        assert len(rows) >= 1
+        assert (out / "batch" / "summary_table.csv").exists()
+        assert (out / "batch" / "summary_table.json").exists()
+
+
 if __name__ == "__main__":
     test_kinetic_parameters()
     test_newtonian_integration_and_energy_balance()
     test_savitzky_golay_and_butterworth_filters()
+    test_fft_spectral_analysis_and_cli_batch()
     print("ALL IMPACTGRAPH TESTS PASSED")
