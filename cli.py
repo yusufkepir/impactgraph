@@ -41,6 +41,18 @@ def analyze_specimen(
 
     sg = savitzky_golay(test.force_N, window_length=sg_window, polyorder=sg_poly)
     bw = butterworth_lowpass(test.force_N, fs_hz=fs_hz, cutoff_hz=fc, order=4)
+
+    # Initial impact bending stiffness (linear Force vs Displacement slope, 8%–40% of peak load)
+    disp = np.asarray(res["displacement_mm"], dtype=float)
+    f_res = np.asarray(res["force_N"], dtype=float)
+    peak_idx = int(np.argmax(f_res))
+    peak_f = float(f_res[peak_idx])
+    stiff_mask = (np.arange(len(f_res)) <= peak_idx) & (f_res >= 0.08 * peak_f) & (f_res <= 0.40 * peak_f)
+    if int(np.sum(stiff_mask)) >= 5 and float(np.ptp(disp[stiff_mask])) > 1e-6:
+        init_stiffness = float(np.polyfit(disp[stiff_mask], f_res[stiff_mask], 1)[0])
+    else:
+        init_stiffness = 0.0
+
     summary = {
         "specimen": test.name,
         "source_file": file_path.name,
@@ -53,6 +65,7 @@ def analyze_specimen(
         "raw_peak_force_N": round(float(np.max(test.force_N[mask])), 3),
         "sg_peak_force_N": round(float(np.max(sg[mask])), 3),
         "bw_peak_force_N": round(float(np.max(bw[mask])), 3),
+        "initial_stiffness_N_mm": round(init_stiffness, 2),
         "max_displacement_mm": round(float(np.max(res["displacement_mm"])), 3),
         "net_work_J": round(float(res["net_work_J"]), 4),
         "energy_residual_error_J": float(f"{res['energy_residual_error_J']:.3e}"),
