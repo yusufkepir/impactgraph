@@ -1,5 +1,6 @@
 # ImpactGraph — Low-Velocity Impact (LVI) Signal Filtering & Reproducible Analysis
 
+[![PyPI](https://img.shields.io/pypi/v/impactgraph-lvi.svg)](https://pypi.org/project/impactgraph-lvi/)
 [![CI](https://github.com/yusufkepir/impactgraph/actions/workflows/ci.yml/badge.svg)](https://github.com/yusufkepir/impactgraph/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](https://www.python.org/)
@@ -22,7 +23,15 @@ When you drop a heavy weight onto a composite or plastic plate in a lab, the for
 
 You can set up and run ImpactGraph in **two ways**: the **traditional way** (3 simple commands) or with an **AI coding agent** (1 sentence!).
 
-### Option A: Traditional Setup (No experience needed)
+### Option A: Traditional Setup (1 Command via PyPI, or Clone from GitHub)
+
+**Fastest way (PyPI):**
+```bash
+pip install impactgraph-lvi
+impactgraph analyze my_impact_data.txt --out my_results
+```
+
+**Or clone with the included sample dataset (`examples/H-35-6J.txt`):**
 
 1. **Install Python 3.10 or newer** from [python.org](https://www.python.org/downloads/) *(on Windows, make sure to check **"Add Python to PATH"** during install)*.
 2. **Open your terminal** (Command Prompt / PowerShell on Windows, or Terminal on Mac/Linux) and copy-paste these 3 lines:

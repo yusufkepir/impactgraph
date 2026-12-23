@@ -3,11 +3,11 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "impactgraph"
+name = "impactgraph-lvi"
 version = "0.3.0"
 description = "Reproducible low-velocity impact (LVI) signal filtering, FFT spectral diagnostics, Newtonian integration, CLI batch processing, and publication-grade plotting for ASTM D7136 / ISO 6603-2 experiments."
 readme = "README.md"
-license = { file = "LICENSE" }
+license = { text = "MIT" }
 authors = [{ name = "Yusuf Kepir", email = "yusufkepir@hotmail.com" }]
 requires-python = ">=3.10"
 dependencies = [
@@ -25,6 +25,17 @@ keywords = [
     "iso-6603",
 ]
 
+[project.urls]
+Homepage = "https://github.com/yusufkepir/impactgraph"
+Repository = "https://github.com/yusufkepir/impactgraph"
+Issues = "https://github.com/yusufkepir/impactgraph/issues"
+
 [project.optional-dependencies]
 scipy = ["scipy>=1.11"]
 dev = ["pytest>=7.4"]
+
+[project.scripts]
+impactgraph = "cli:main"
+
+[tool.setuptools]
+py-modules = ["impactgraph_core", "signal_filters", "spectral_analysis", "cli", "ImpactGraph_Pro_v02"]
