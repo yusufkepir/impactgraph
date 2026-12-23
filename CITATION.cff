@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use ImpactGraph in your research, please cite it as below."
+title: "ImpactGraph: Reproducible Low-Velocity Impact Signal Filtering & Analysis"
+version: "0.2.0"
+date-released: "2026-12-23"
+license: MIT
+authors:
+  - family-names: "Kepir"
+    given-names: "Yusuf"
+repository-code: "https://github.com/yusufkepir/impactgraph"
+keywords:
+  - low-velocity impact
+  - ASTM D7136
+  - ISO 6603-2
+  - Savitzky-Golay filter
+  - Butterworth filter
+  - composite materials
